@@ -127,3 +127,141 @@ if (farmStandStatusElements.length > 0) {
     element.textContent = status;
   });
 }
+
+const winterMenu = document.querySelector(".winter-menu");
+const winterOrderForm = document.querySelector("#winter-order-form");
+
+if (winterMenu && winterOrderForm instanceof HTMLFormElement) {
+  const minimumOrder = 15;
+  const cartCards = Array.from(winterMenu.querySelectorAll(".winter-menu__item"));
+  const cartItems = document.querySelector("[data-cart-items]");
+  const cartTotalElement = document.querySelector("[data-cart-total]");
+  const cartProgress = document.querySelector(".winter-cart__progress");
+  const cartProgressFill = document.querySelector("[data-cart-progress]");
+  const cartStatus = document.querySelector("[data-cart-status]");
+  const orderSummaryField = winterOrderForm.querySelector("[data-order-summary]");
+  const orderMessageField = winterOrderForm.querySelector("[data-order-message]");
+  const orderSubmitButton = winterOrderForm.querySelector("[data-order-submit]");
+  const orderStatus = winterOrderForm.querySelector("[data-order-status]");
+  let total = 0;
+
+  function updateWinterCart() {
+    const lines = [];
+    total = 0;
+
+    cartCards.forEach((card) => {
+      const quantity = Number(card.dataset.quantity || 0);
+      const price = Number(card.dataset.price);
+      const name = card.dataset.productName || "";
+      const decrementButton = card.querySelector('[data-cart-action="decrease"]');
+      const quantityOutput = card.querySelector("output");
+
+      if (quantityOutput) {
+        quantityOutput.textContent = String(quantity);
+      }
+      if (decrementButton instanceof HTMLButtonElement) {
+        decrementButton.disabled = quantity === 0;
+      }
+      if (quantity > 0) {
+        const lineTotal = quantity * price;
+        total += lineTotal;
+        lines.push({ name, quantity, lineTotal });
+      }
+    });
+
+    if (cartItems) {
+      cartItems.replaceChildren();
+      if (lines.length === 0) {
+        const emptyLine = document.createElement("li");
+        emptyLine.textContent = "Your cart is empty.";
+        cartItems.append(emptyLine);
+      } else {
+        lines.forEach((line) => {
+          const item = document.createElement("li");
+          const description = document.createElement("span");
+          const lineTotal = document.createElement("strong");
+          description.textContent = `${line.quantity} x ${line.name}`;
+          lineTotal.textContent = `$${line.lineTotal.toFixed(2)}`;
+          item.append(description, lineTotal);
+          cartItems.append(item);
+        });
+      }
+    }
+
+    if (cartTotalElement) {
+      cartTotalElement.textContent = `$${total.toFixed(2)}`;
+    }
+    if (cartProgress instanceof HTMLElement && cartProgressFill instanceof HTMLElement) {
+      const progressValue = Math.min(total, minimumOrder);
+      cartProgress.classList.toggle("is-ready", total >= minimumOrder);
+      cartProgress.setAttribute("aria-valuenow", String(progressValue));
+      cartProgress.setAttribute("aria-valuetext", total >= minimumOrder
+        ? "The $15 minimum has been reached."
+        : `$${progressValue.toFixed(2)} of $15 minimum.`);
+      cartProgressFill.style.width = `${(progressValue / minimumOrder) * 100}%`;
+    }
+    if (cartStatus) {
+      cartStatus.classList.toggle("is-ready", total >= minimumOrder);
+      cartStatus.textContent = total >= minimumOrder
+        ? `Minimum reached - your preorder is ready to place. Total: $${total.toFixed(2)}.`
+        : total > 0
+          ? `Add $${(minimumOrder - total).toFixed(2)} more to reach the $15 minimum.`
+          : "Add items to get started. Orders have a $15 minimum.";
+    }
+    if (orderSubmitButton instanceof HTMLButtonElement) {
+      orderSubmitButton.disabled = total < minimumOrder;
+    }
+
+    const summary = lines.map((line) => `${line.quantity} x ${line.name}: $${line.lineTotal.toFixed(2)}`).join("\n");
+    if (orderSummaryField instanceof HTMLInputElement) {
+      orderSummaryField.value = `${summary}\nTotal: $${total.toFixed(2)}`;
+    }
+    if (orderMessageField instanceof HTMLInputElement) {
+      orderMessageField.value = `Winter preorder\n${summary}\nTotal: $${total.toFixed(2)}`;
+    }
+  }
+
+  winterMenu.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element)) {
+      return;
+    }
+
+    const button = event.target.closest("[data-cart-action]");
+    if (!(button instanceof HTMLButtonElement)) {
+      return;
+    }
+
+    const card = button.closest(".winter-menu__item");
+    if (!(card instanceof HTMLLIElement)) {
+      return;
+    }
+
+    const quantity = Number(card.dataset.quantity || 0);
+    const change = button.dataset.cartAction === "increase" ? 1 : -1;
+    card.dataset.quantity = String(Math.max(0, quantity + change));
+    if (orderStatus) {
+      orderStatus.textContent = "";
+    }
+    updateWinterCart();
+  });
+
+  winterOrderForm.addEventListener("submit", (event) => {
+    if (total < minimumOrder) {
+      event.preventDefault();
+      if (orderStatus) {
+        orderStatus.textContent = "Add items until the cart reaches the $15 minimum before placing your preorder.";
+      }
+      return;
+    }
+
+    const accessKey = winterOrderForm.elements.namedItem("access_key");
+    if (!(accessKey instanceof HTMLInputElement) || !accessKey.value.trim() || accessKey.value.trim() === "YOUR_WEB3FORMS_ACCESS_KEY") {
+      event.preventDefault();
+      if (orderStatus) {
+        orderStatus.textContent = "Online ordering is not configured yet. Please email RanchoKidsFarm@gmail.com to place your order.";
+      }
+    }
+  });
+
+  updateWinterCart();
+}
