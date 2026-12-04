@@ -134,6 +134,7 @@ const winterOrderForm = document.querySelector("#winter-order-form");
 if (winterMenu && winterOrderForm instanceof HTMLFormElement) {
   const minimumOrder = 15;
   const cartCards = Array.from(winterMenu.querySelectorAll(".winter-menu__item"));
+  const cart = new Map();
   const cartItems = document.querySelector("[data-cart-items]");
   const cartTotalElement = document.querySelector("[data-cart-total]");
   const cartProgress = document.querySelector(".winter-cart__progress");
@@ -145,14 +146,21 @@ if (winterMenu && winterOrderForm instanceof HTMLFormElement) {
   const orderStatus = winterOrderForm.querySelector("[data-order-status]");
   let total = 0;
 
-  function updateWinterCart() {
-    const lines = [];
-    total = 0;
+  function getProductChoice(card) {
+    const variantSelect = card.querySelector("[data-product-variant]");
+    if (variantSelect instanceof HTMLSelectElement) {
+      const option = variantSelect.selectedOptions[0];
+      return { name: option.value, price: Number(option.dataset.price) };
+    }
 
+    return { name: card.dataset.productName || "", price: Number(card.dataset.price) };
+  }
+
+  function updateProductControls() {
     cartCards.forEach((card) => {
-      const quantity = Number(card.dataset.quantity || 0);
-      const price = Number(card.dataset.price);
-      const name = card.dataset.productName || "";
+      const { name } = getProductChoice(card);
+      const cartLine = cart.get(name);
+      const quantity = cartLine ? cartLine.quantity : 0;
       const decrementButton = card.querySelector('[data-cart-action="decrease"]');
       const quantityOutput = card.querySelector("output");
 
@@ -162,12 +170,16 @@ if (winterMenu && winterOrderForm instanceof HTMLFormElement) {
       if (decrementButton instanceof HTMLButtonElement) {
         decrementButton.disabled = quantity === 0;
       }
-      if (quantity > 0) {
-        const lineTotal = quantity * price;
-        total += lineTotal;
-        lines.push({ name, quantity, lineTotal });
-      }
     });
+  }
+
+  function updateWinterCart() {
+    const lines = Array.from(cart.values()).map((line) => ({
+      ...line,
+      lineTotal: line.quantity * line.price
+    }));
+    total = lines.reduce((sum, line) => sum + line.lineTotal, 0);
+    updateProductControls();
 
     if (cartItems) {
       cartItems.replaceChildren();
@@ -236,13 +248,29 @@ if (winterMenu && winterOrderForm instanceof HTMLFormElement) {
       return;
     }
 
-    const quantity = Number(card.dataset.quantity || 0);
+    const { name, price } = getProductChoice(card);
+    const cartLine = cart.get(name);
+    const quantity = cartLine ? cartLine.quantity : 0;
     const change = button.dataset.cartAction === "increase" ? 1 : -1;
-    card.dataset.quantity = String(Math.max(0, quantity + change));
+    const nextQuantity = Math.max(0, quantity + change);
+    if (nextQuantity === 0) {
+      cart.delete(name);
+    } else {
+      cart.set(name, { name, price, quantity: nextQuantity });
+    }
     if (orderStatus) {
       orderStatus.textContent = "";
     }
     updateWinterCart();
+  });
+
+  winterMenu.addEventListener("change", (event) => {
+    if (event.target instanceof HTMLSelectElement && event.target.matches("[data-product-variant]")) {
+      updateProductControls();
+      if (orderStatus) {
+        orderStatus.textContent = "";
+      }
+    }
   });
 
   winterOrderForm.addEventListener("submit", (event) => {

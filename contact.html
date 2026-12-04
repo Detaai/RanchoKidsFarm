@@ -79,20 +79,42 @@
               <button type="button" data-cart-action="decrease" aria-label="Decrease quantity" disabled>−</button><output>0</output><button type="button" data-cart-action="increase" aria-label="Increase quantity">+</button>
             </div>
           </li>
-          <li class="winter-menu__item" data-product-name="Muffins" data-price="4">
-            <div class="winter-menu__item-top"><span><strong>Muffins</strong><small>Blueberry or Chocolate Chip</small></span><span class="winter-menu__price">$4</span></div>
+          <li class="winter-menu__item winter-menu__item--variants">
+            <div class="winter-menu__item-top"><span><strong>Muffins</strong><small>Choose a flavor</small></span><span class="winter-menu__price">$4 each</span></div>
+            <label class="winter-menu__variant-label">Flavor
+              <select class="winter-menu__variant-select" data-product-variant aria-label="Muffin flavor">
+                <option value="Blueberry Muffins" data-price="4">Blueberry</option>
+                <option value="Chocolate Chip Muffins" data-price="4">Chocolate Chip</option>
+              </select>
+            </label>
             <div class="winter-menu__quantity" role="group" aria-label="Muffins quantity">
               <button type="button" data-cart-action="decrease" aria-label="Decrease quantity" disabled>−</button><output>0</output><button type="button" data-cart-action="increase" aria-label="Increase quantity">+</button>
             </div>
           </li>
-          <li class="winter-menu__item" data-product-name="Cookie Stacks" data-price="8">
-            <div class="winter-menu__item-top"><span><strong>Cookie Stacks</strong><small>Brownies, Blondies, Oatmeal Chocolate Chip, Chocolate Chip, Peanut Butter, or Ginger</small></span><span class="winter-menu__price">$8</span></div>
+          <li class="winter-menu__item winter-menu__item--variants">
+            <div class="winter-menu__item-top"><span><strong>Cookie Stacks</strong><small>Choose a flavor</small></span><span class="winter-menu__price">$8 each</span></div>
+            <label class="winter-menu__variant-label">Flavor
+              <select class="winter-menu__variant-select" data-product-variant aria-label="Cookie Stack flavor">
+                <option value="Brownie Cookie Stack" data-price="8">Brownies</option>
+                <option value="Blondie Cookie Stack" data-price="8">Blondies</option>
+                <option value="Oatmeal Chocolate Chip Cookie Stack" data-price="8">Oatmeal Chocolate Chip</option>
+                <option value="Chocolate Chip Cookie Stack" data-price="8">Chocolate Chip</option>
+                <option value="Peanut Butter Cookie Stack" data-price="8">Peanut Butter</option>
+                <option value="Ginger Cookie Stack" data-price="8">Ginger</option>
+              </select>
+            </label>
             <div class="winter-menu__quantity" role="group" aria-label="Cookie Stacks quantity">
               <button type="button" data-cart-action="decrease" aria-label="Decrease quantity" disabled>−</button><output>0</output><button type="button" data-cart-action="increase" aria-label="Increase quantity">+</button>
             </div>
           </li>
-          <li class="winter-menu__item" data-product-name="Pumpkin Patch Caramels" data-price="5">
-            <div class="winter-menu__item-top"><span><strong>Pumpkin Patch Caramels</strong><small>Original or Vanilla</small></span><span class="winter-menu__price">$5</span></div>
+          <li class="winter-menu__item winter-menu__item--variants">
+            <div class="winter-menu__item-top"><span><strong>Pumpkin Patch Caramels</strong><small>Choose a flavor</small></span><span class="winter-menu__price">$5 each</span></div>
+            <label class="winter-menu__variant-label">Flavor
+              <select class="winter-menu__variant-select" data-product-variant aria-label="Caramel flavor">
+                <option value="Original Pumpkin Patch Caramels" data-price="5">Original</option>
+                <option value="Vanilla Pumpkin Patch Caramels" data-price="5">Vanilla</option>
+              </select>
+            </label>
             <div class="winter-menu__quantity" role="group" aria-label="Pumpkin Patch Caramels quantity">
               <button type="button" data-cart-action="decrease" aria-label="Decrease quantity" disabled>−</button><output>0</output><button type="button" data-cart-action="increase" aria-label="Increase quantity">+</button>
             </div>
@@ -127,7 +149,7 @@
           <p class="winter-cart__status" data-cart-status aria-live="polite">Add items to get started. Orders have a $15 minimum.</p>
           <ul class="winter-cart__items" data-cart-items aria-label="Items in your cart"><li>Your cart is empty.</li></ul>
           <form class="winter-order-form" id="winter-order-form" action="https://api.web3forms.com/submit" method="POST">
-            <input type="hidden" name="access_key" value="YOUR_WEB3FORMS_ACCESS_KEY">
+            <input type="hidden" name="access_key" value="be928cce-4ae9-43f7-8006-26f4ab425607">
             <input type="hidden" name="subject" value="Winter preorder request">
             <input type="hidden" name="message" data-order-message>
             <input type="hidden" name="order_summary" data-order-summary>

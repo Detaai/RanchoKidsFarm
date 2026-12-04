@@ -263,6 +263,12 @@ h2 { margin-bottom: 14px; font-size: clamp(34px, 4.1vw, 49px); line-height: 1.17
 .winter-menu__item:hover { transform: translateY(-2px); border-color: rgba(186,112,81,.5); box-shadow: 0 7px 16px rgba(39,59,43,.08); }
 .winter-menu__item-top { display: flex; width: 100%; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 5px; }
 .winter-menu__item-top > span:first-child { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.winter-menu__item--variants { justify-content: space-between; border-color: rgba(186,112,81,.35); }
+.winter-menu__item--variants .winter-menu__item-top { flex: 0; }
+.winter-menu__variant-label { display: flex; width: 100%; flex-direction: column; align-self: stretch; gap: 5px; color: var(--olive); font-size: 10px; font-weight: 700; letter-spacing: .07em; text-align: left; text-transform: uppercase; }
+.winter-menu__variant-select { width: 100%; min-width: 0; min-height: 42px; padding: 7px 30px 7px 11px; appearance: none; border: 1px solid rgba(39,59,43,.23); border-radius: 3px; background-color: #f8f4e9; background-image: linear-gradient(45deg, transparent 50%, #596d45 50%), linear-gradient(135deg, #596d45 50%, transparent 50%); background-position: calc(100% - 15px) center, calc(100% - 10px) center; background-repeat: no-repeat; background-size: 5px 5px; box-shadow: inset 0 1px 0 rgba(255,255,255,.7); color: var(--ink); font: 500 12px var(--sans); }
+.winter-menu__variant-select:hover { border-color: rgba(89,109,69,.65); }
+.winter-menu__variant-select:focus-visible { outline: 2px solid var(--clay); outline-offset: 2px; }
 .winter-menu__item strong { font-family: var(--serif); font-size: 15px; font-weight: 500; line-height: 1.5; }
 .winter-menu__item small { color: var(--muted); font-size: 10px; line-height: 1.6; }
 .winter-menu__price { flex: 0 0 auto; padding: 1px 9px; border-radius: 20px; background: #f3e5dc; color: #9c4d39; font-size: 11px; font-weight: 700; }
@@ -444,6 +450,8 @@ h2 { margin-bottom: 14px; font-size: clamp(34px, 4.1vw, 49px); line-height: 1.17
   .winter-menu__item-top > span:first-child { align-items: flex-start; text-align: left; }
   .winter-menu__price { margin-top: 2px; }
   .winter-menu__quantity { grid-column: 1 / -1; justify-self: end; }
+  .winter-menu__item--variants .winter-menu__variant-label { grid-column: 1; }
+  .winter-menu__item--variants .winter-menu__quantity { grid-column: 2; align-self: end; }
   .winter-cart { padding: 20px 14px; }
   .winter-cart__header { align-items: flex-start; }
   .winter-order-form__fields { grid-template-columns: 1fr; gap: 11px; }
