@@ -132,10 +132,13 @@ const winterMenu = document.querySelector(".winter-menu");
 const winterOrderForm = document.querySelector("#winter-order-form");
 
 if (winterMenu && winterOrderForm instanceof HTMLFormElement) {
-  const minimumOrder = 15;
-  const cartCards = Array.from(winterMenu.querySelectorAll(".winter-menu__item"));
   const cart = new Map();
   const cartItems = document.querySelector("[data-cart-items]");
+
+  function getMinimumOrder() {
+    const minimum = Number(winterMenu.dataset.minimum);
+    return Number.isFinite(minimum) && minimum >= 0 ? minimum : 15;
+  }
   const cartTotalElement = document.querySelector("[data-cart-total]");
   const cartProgress = document.querySelector(".winter-cart__progress");
   const cartProgressFill = document.querySelector("[data-cart-progress]");
@@ -157,7 +160,7 @@ if (winterMenu && winterOrderForm instanceof HTMLFormElement) {
   }
 
   function updateProductControls() {
-    cartCards.forEach((card) => {
+    winterMenu.querySelectorAll(".winter-menu__item").forEach((card) => {
       const { name } = getProductChoice(card);
       const cartLine = cart.get(name);
       const quantity = cartLine ? cartLine.quantity : 0;
@@ -174,6 +177,7 @@ if (winterMenu && winterOrderForm instanceof HTMLFormElement) {
   }
 
   function updateWinterCart() {
+    const minimumOrder = getMinimumOrder();
     const lines = Array.from(cart.values()).map((line) => ({
       ...line,
       lineTotal: line.quantity * line.price
@@ -206,19 +210,21 @@ if (winterMenu && winterOrderForm instanceof HTMLFormElement) {
     if (cartProgress instanceof HTMLElement && cartProgressFill instanceof HTMLElement) {
       const progressValue = Math.min(total, minimumOrder);
       cartProgress.classList.toggle("is-ready", total >= minimumOrder);
+      cartProgress.setAttribute("aria-label", `$${minimumOrder} minimum order progress`);
+      cartProgress.setAttribute("aria-valuemax", String(minimumOrder));
       cartProgress.setAttribute("aria-valuenow", String(progressValue));
       cartProgress.setAttribute("aria-valuetext", total >= minimumOrder
-        ? "The $15 minimum has been reached."
-        : `$${progressValue.toFixed(2)} of $15 minimum.`);
-      cartProgressFill.style.width = `${(progressValue / minimumOrder) * 100}%`;
+        ? `The $${minimumOrder} minimum has been reached.`
+        : `$${progressValue.toFixed(2)} of $${minimumOrder} minimum.`);
+      cartProgressFill.style.width = minimumOrder > 0 ? `${(progressValue / minimumOrder) * 100}%` : "100%";
     }
     if (cartStatus) {
       cartStatus.classList.toggle("is-ready", total >= minimumOrder);
       cartStatus.textContent = total >= minimumOrder
         ? `Minimum reached - your preorder is ready to place. Total: $${total.toFixed(2)}.`
         : total > 0
-          ? `Add $${(minimumOrder - total).toFixed(2)} more to reach the $15 minimum.`
-          : "Add items to get started. Orders have a $15 minimum.";
+          ? `Add $${(minimumOrder - total).toFixed(2)} more to reach the $${minimumOrder} minimum.`
+          : `Add items to get started. Orders have a $${minimumOrder} minimum.`;
     }
     if (orderSubmitButton instanceof HTMLButtonElement) {
       orderSubmitButton.disabled = total < minimumOrder;
@@ -273,20 +279,82 @@ if (winterMenu && winterOrderForm instanceof HTMLFormElement) {
     }
   });
 
-  winterOrderForm.addEventListener("submit", (event) => {
+  document.addEventListener("winter-menu-rendered", () => {
+    cart.clear();
+    if (orderStatus) {
+      orderStatus.textContent = "";
+    }
+    updateWinterCart();
+  });
+
+  winterOrderForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const minimumOrder = getMinimumOrder();
     if (total < minimumOrder) {
-      event.preventDefault();
       if (orderStatus) {
-        orderStatus.textContent = "Add items until the cart reaches the $15 minimum before placing your preorder.";
+        orderStatus.textContent = `Add items until the cart reaches the $${minimumOrder} minimum before placing your preorder.`;
       }
       return;
     }
 
-    const accessKey = winterOrderForm.elements.namedItem("access_key");
-    if (!(accessKey instanceof HTMLInputElement) || !accessKey.value.trim() || accessKey.value.trim() === "YOUR_WEB3FORMS_ACCESS_KEY") {
-      event.preventDefault();
+    const orderLines = Array.from(cart.values())
+      .map((line) => `${line.quantity} x ${line.name}: $${(line.quantity * line.price).toFixed(2)}`)
+      .join("\n");
+    const orderTotal = total;
+    const payload = Object.fromEntries(new FormData(winterOrderForm).entries());
+
+    if (orderSubmitButton instanceof HTMLButtonElement) {
+      orderSubmitButton.disabled = true;
+    }
+    if (orderStatus) {
+      orderStatus.textContent = "Sending your preorder…";
+    }
+
+    try {
+      const response = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const result = await response.json();
+      if (!result.success) {
+        throw new Error(result.message || "The order service rejected the request.");
+      }
+
+      if (window.RKF_SUPABASE) {
+        try {
+          const copyResponse = await fetch(`${window.RKF_SUPABASE.url}/rest/v1/orders`, {
+            method: "POST",
+            headers: { apikey: window.RKF_SUPABASE.key, "Content-Type": "application/json" },
+            body: JSON.stringify({
+              name: payload.name || "",
+              email: payload.email || "",
+              items: orderLines,
+              total: Number(orderTotal.toFixed(2)),
+              notes: payload.notes || ""
+            })
+          });
+          if (!copyResponse.ok) {
+            throw new Error(`Order copy failed (${copyResponse.status}).`);
+          }
+        } catch (copyError) {
+          console.error("The order was emailed but could not be saved to the admin order list:", copyError);
+        }
+      }
+
+      cart.clear();
+      winterOrderForm.reset();
+      updateWinterCart();
       if (orderStatus) {
-        orderStatus.textContent = "Online ordering is not configured yet. Please email RanchoKidsFarm@gmail.com to place your order.";
+        orderStatus.textContent = "Thank you! Your preorder was sent. We'll confirm by email and share the pickup address.";
+      }
+    } catch (error) {
+      console.error("The preorder could not be sent:", error);
+      if (orderSubmitButton instanceof HTMLButtonElement) {
+        orderSubmitButton.disabled = total < getMinimumOrder();
+      }
+      if (orderStatus) {
+        orderStatus.textContent = "Your preorder could not be sent. Please try again, or email RanchoKidsFarm@gmail.com.";
       }
     }
   });
