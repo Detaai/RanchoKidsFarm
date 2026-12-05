@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Farm Admin | The Rancho Kids Farm</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="admin.css">
+    <script src="../preorder-settings.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js" defer></script>
+    <script src="admin.js" defer></script>
+  </head>
+  <body>
+    <header class="admin-header">
+      <a href="../index.html"><img src="../assets/rancho-kids-farm-logo.png" alt="The Rancho Kids Farm home"></a>
+      <span>Farm admin</span>
+    </header>
+    <main class="admin-main">
+      <div class="admin-intro">
+        <p class="eyebrow">A little behind the scenes</p>
+        <h1>Farm <em>desk.</em></h1>
+        <p>Manage preorder availability and turn order emails into printable receipts.</p>
+        <p class="admin-notice">This page is unlisted, not private. Anyone with the link can change preorder availability.</p>
+      </div>
+
+      <section class="admin-card admin-setting" aria-labelledby="setting-heading">
+        <div>
+          <p class="eyebrow">Seasonal menu</p>
+          <h2 id="setting-heading">Winter preorders</h2>
+          <p>Show or hide the winter menu and its links across the website when visitors load or refresh a page.</p>
+        </div>
+        <div>
+          <label class="admin-switch"><input type="checkbox" id="winter-enabled" disabled> <span>Show winter preorders</span></label>
+          <button type="button" class="button button--dark" id="save-setting" disabled>Save availability</button>
+          <p class="admin-status" id="setting-status" role="status" aria-live="polite">Checking availability...</p>
+        </div>
+      </section>
+
+      <section class="admin-card" aria-labelledby="receipt-heading">
+        <p class="eyebrow">Orders made simple</p>
+        <h2 id="receipt-heading">Make a receipt</h2>
+        <p>Upload screenshots of one preorder email. Text is read in your browser; images are not uploaded to the farm site. The text reader downloads its software and language data from third-party servers.</p>
+        <p class="admin-notice">Screenshot reading can make mistakes. Check all details, especially quantities and totals, against the original email before printing.</p>
+        <label class="admin-field">Preorder email screenshots
+          <input type="file" id="screenshots" accept="image/*" multiple>
+        </label>
+        <button type="button" class="button button--dark" id="read-screenshots">Read screenshots</button>
+        <p class="admin-status" id="ocr-status" role="status" aria-live="polite"></p>
+
+        <div class="admin-receipt-grid">
+          <div class="admin-fields">
+            <label class="admin-field">Customer name<input type="text" id="receipt-name" autocomplete="off"></label>
+            <label class="admin-field">Customer email<input type="email" id="receipt-email" autocomplete="off"></label>
+            <label class="admin-field">Order items<textarea id="receipt-items" rows="6" placeholder="1 x Bread &amp; Butter Loaf: $8.00"></textarea></label>
+            <label class="admin-field">Total<input type="text" id="receipt-total" placeholder="$0.00"></label>
+            <label class="admin-field">Notes<textarea id="receipt-notes" rows="3"></textarea></label>
+            <details class="admin-ocr-text">
+              <summary>View and copy the full recognized text</summary>
+              <label class="admin-field">Recognized text<textarea id="ocr-text" rows="8"></textarea></label>
+            </details>
+          </div>
+          <div>
+            <article class="receipt" id="receipt-preview" aria-label="Receipt preview">
+              <p class="receipt__eyebrow">The Rancho Kids Farm</p>
+              <h3>Preorder receipt</h3>
+              <div class="receipt__line"><span>Customer</span><strong data-receipt-name>—</strong></div>
+              <div class="receipt__line"><span>Email</span><span data-receipt-email>—</span></div>
+              <div class="receipt__items"><strong>Order</strong><p data-receipt-items>No items added yet.</p></div>
+              <div class="receipt__line receipt__total"><strong>Total</strong><strong data-receipt-total>—</strong></div>
+              <div class="receipt__notes" data-receipt-notes-wrap hidden><strong>Notes</strong><p data-receipt-notes></p></div>
+              <p class="receipt__thanks">Thank you for supporting our little farm!</p>
+            </article>
+            <button type="button" class="button button--dark admin-print" id="print-receipt">Print receipt</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
