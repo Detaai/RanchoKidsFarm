@@ -10,7 +10,7 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../styles.css">
     <link rel="stylesheet" href="admin.css">
-    <script src="../preorder-settings.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js" defer></script>
     <script src="admin.js" defer></script>
   </head>
@@ -20,64 +20,145 @@
       <span>Farm admin</span>
     </header>
     <main class="admin-main">
-      <div class="admin-intro">
-        <p class="eyebrow">A little behind the scenes</p>
-        <h1>Farm <em>desk.</em></h1>
-        <p>Manage preorder availability and turn order emails into printable receipts.</p>
-        <p class="admin-notice">This page is unlisted, not private. Anyone with the link can change preorder availability.</p>
-      </div>
+      <section id="login-view" class="admin-card admin-login" aria-labelledby="login-heading">
+        <p class="eyebrow">Just for the farm family</p>
+        <h1 id="login-heading">Sign <em>in.</em></h1>
+        <p>Use the admin email and password from your Supabase project.</p>
+        <form id="login-form">
+          <label class="admin-field">Email<input id="login-email" type="email" autocomplete="username" required></label>
+          <label class="admin-field">Password<input id="login-password" type="password" autocomplete="current-password" required></label>
+          <button class="button button--dark" type="submit">Sign in</button>
+          <p class="admin-status" id="login-status" role="status" aria-live="polite"></p>
+        </form>
+      </section>
 
-      <section class="admin-card admin-setting" aria-labelledby="setting-heading">
-        <div>
+      <div id="admin-view" hidden>
+        <div class="admin-intro">
+          <p class="eyebrow">A little behind the scenes</p>
+          <h1>Farm <em>desk.</em></h1>
+          <p class="admin-welcome" id="admin-welcome" hidden></p>
+          <p>Edit the website, manage the seasonal menu, review preorders, and print receipts.</p>
+        </div>
+
+        <section class="admin-card admin-toolbar" aria-label="Save and publish">
+          <div class="admin-toolbar__buttons">
+            <button type="button" class="button button--outline" id="save-draft">Save draft</button>
+            <button type="button" class="button button--outline" id="save-preview">Save &amp; preview</button>
+            <button type="button" class="button button--dark" id="publish">Publish to live site</button>
+            <button type="button" class="admin-discard" id="discard-draft">Discard draft</button>
+            <button type="button" class="admin-signout" id="sign-out">Sign out</button>
+          </div>
+          <p class="admin-status" id="admin-status" role="status" aria-live="polite"></p>
+          <p class="admin-toolbar__links">Previews open in a new tab:
+            <a href="../index.html?preview=1" target="_blank" rel="noreferrer">Home</a>
+            <a href="../about.html?preview=1" target="_blank" rel="noreferrer">About</a>
+            <a href="../einkorn.html?preview=1" target="_blank" rel="noreferrer">Einkorn</a>
+            <a href="../contact.html?preview=1" target="_blank" rel="noreferrer">Contact</a>
+          </p>
+        </section>
+
+        <section class="admin-card" aria-labelledby="site-heading">
+          <p class="eyebrow">Website text &amp; photos</p>
+          <h2 id="site-heading">Site settings</h2>
+          <div class="admin-grid">
+            <label class="admin-field admin-field--wide">Announcement bar (leave empty to hide it)<input id="cfg-announcement" type="text"></label>
+            <label class="admin-field admin-field--wide">Temporary closure notice (leave empty to hide it)<input id="cfg-closure" type="text" placeholder="e.g. No porch pickup this Saturday — back next week!"></label>
+            <label class="admin-field">Farm stand days<input id="cfg-hours-days" type="text"></label>
+            <label class="admin-field">Farm stand hours<input id="cfg-hours-time" type="text"></label>
+            <label class="admin-field">Contact email<input id="cfg-contact-email" type="email"></label>
+          </div>
+          <h3>Homepage banner</h3>
+          <div class="admin-grid">
+            <label class="admin-field">Small line above the heading<input id="cfg-banner-eyebrow" type="text"></label>
+            <label class="admin-field">Heading<input id="cfg-banner-heading" type="text"></label>
+            <label class="admin-field">Heading — green ending<input id="cfg-banner-accent" type="text"></label>
+            <label class="admin-field admin-field--wide">Intro paragraph<textarea id="cfg-banner-intro" rows="2"></textarea></label>
+          </div>
+          <h3>Website sections</h3>
+          <div class="admin-checks">
+            <label class="admin-switch"><input type="checkbox" id="cfg-section-calendar"> <span>Calendar (contact page)</span></label>
+            <label class="admin-switch"><input type="checkbox" id="cfg-section-social"> <span>Follow along / social (contact page)</span></label>
+            <label class="admin-switch"><input type="checkbox" id="cfg-section-young-makers"> <span>Young Makers Program</span></label>
+          </div>
+          <h3>Website photos</h3>
+          <div class="admin-photos">
+            <div class="admin-photo"><strong>Homepage main photo</strong><img id="photo-hero" alt="" hidden><label class="admin-field">Replace<input type="file" accept="image/*" data-photo-slot="hero"></label></div>
+            <div class="admin-photo"><strong>Homepage family photo</strong><img id="photo-feature" alt="" hidden><label class="admin-field">Replace<input type="file" accept="image/*" data-photo-slot="feature"></label></div>
+            <div class="admin-photo"><strong>Contact page farm stand photo</strong><img id="photo-contact" alt="" hidden><label class="admin-field">Replace<input type="file" accept="image/*" data-photo-slot="contact"></label></div>
+          </div>
+          <p class="admin-status" id="photo-status" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="admin-card" aria-labelledby="preorder-heading">
           <p class="eyebrow">Seasonal menu</p>
-          <h2 id="setting-heading">Winter preorders</h2>
-          <p>Show or hide the winter menu and its links across the website when visitors load or refresh a page.</p>
-        </div>
-        <div>
-          <label class="admin-switch"><input type="checkbox" id="winter-enabled" disabled> <span>Show winter preorders</span></label>
-          <button type="button" class="button button--dark" id="save-setting" disabled>Save availability</button>
-          <p class="admin-status" id="setting-status" role="status" aria-live="polite">Checking availability...</p>
-        </div>
-      </section>
-
-      <section class="admin-card" aria-labelledby="receipt-heading">
-        <p class="eyebrow">Orders made simple</p>
-        <h2 id="receipt-heading">Make a receipt</h2>
-        <p>Upload screenshots of one preorder email. Text is read in your browser; images are not uploaded to the farm site. The text reader downloads its software and language data from third-party servers.</p>
-        <p class="admin-notice">Screenshot reading can make mistakes. Check all details, especially quantities and totals, against the original email before printing.</p>
-        <label class="admin-field">Preorder email screenshots
-          <input type="file" id="screenshots" accept="image/*" multiple>
-        </label>
-        <button type="button" class="button button--dark" id="read-screenshots">Read screenshots</button>
-        <p class="admin-status" id="ocr-status" role="status" aria-live="polite"></p>
-
-        <div class="admin-receipt-grid">
-          <div class="admin-fields">
-            <label class="admin-field">Customer name<input type="text" id="receipt-name" autocomplete="off"></label>
-            <label class="admin-field">Customer email<input type="email" id="receipt-email" autocomplete="off"></label>
-            <label class="admin-field">Order items<textarea id="receipt-items" rows="6" placeholder="1 x Bread &amp; Butter Loaf: $8.00"></textarea></label>
-            <label class="admin-field">Total<input type="text" id="receipt-total" placeholder="$0.00"></label>
-            <label class="admin-field">Notes<textarea id="receipt-notes" rows="3"></textarea></label>
-            <details class="admin-ocr-text">
-              <summary>View and copy the full recognized text</summary>
-              <label class="admin-field">Recognized text<textarea id="ocr-text" rows="8"></textarea></label>
-            </details>
+          <h2 id="preorder-heading">Preorder settings</h2>
+          <div class="admin-checks">
+            <label class="admin-switch"><input type="checkbox" id="cfg-winter-enabled"> <span>Show the winter preorder menu on the website</span></label>
+            <label class="admin-switch"><input type="checkbox" id="cfg-ordering-enabled"> <span>Allow online ordering (cart and order form)</span></label>
           </div>
-          <div>
-            <article class="receipt" id="receipt-preview" aria-label="Receipt preview">
-              <p class="receipt__eyebrow">The Rancho Kids Farm</p>
-              <h3>Preorder receipt</h3>
-              <div class="receipt__line"><span>Customer</span><strong data-receipt-name>—</strong></div>
-              <div class="receipt__line"><span>Email</span><span data-receipt-email>—</span></div>
-              <div class="receipt__items"><strong>Order</strong><p data-receipt-items>No items added yet.</p></div>
-              <div class="receipt__line receipt__total"><strong>Total</strong><strong data-receipt-total>—</strong></div>
-              <div class="receipt__notes" data-receipt-notes-wrap hidden><strong>Notes</strong><p data-receipt-notes></p></div>
-              <p class="receipt__thanks">Thank you for supporting our little farm!</p>
-            </article>
-            <button type="button" class="button button--dark admin-print" id="print-receipt">Print receipt</button>
+          <div class="admin-grid">
+            <label class="admin-field">Minimum order ($)<input id="cfg-minimum" type="number" min="0" step="1"></label>
+            <label class="admin-field">Order deadline<input id="cfg-deadline" type="text"></label>
+            <label class="admin-field admin-field--wide">Pickup details<input id="cfg-pickup" type="text"></label>
           </div>
-        </div>
-      </section>
+        </section>
+
+        <section class="admin-card" aria-labelledby="menu-heading">
+          <p class="eyebrow">Products</p>
+          <h2 id="menu-heading">Winter menu items</h2>
+          <p>Flavors are comma-separated (for example: Blueberry, Chocolate Chip). Uncheck “Available” to show an item as sold out.</p>
+          <div id="product-list"></div>
+          <button type="button" class="button button--outline" id="add-product">Add a menu item</button>
+        </section>
+
+        <section class="admin-card" aria-labelledby="orders-heading">
+          <p class="eyebrow">Customer preorders</p>
+          <h2 id="orders-heading">Submitted preorders</h2>
+          <p>New website preorders are saved here and also emailed by Web3Forms. Orders placed before this system went live are only in email.</p>
+          <button type="button" class="button button--outline" id="refresh-orders">Refresh orders</button>
+          <p class="admin-status" id="orders-status" role="status" aria-live="polite"></p>
+          <div id="orders-list" class="admin-orders"></div>
+        </section>
+
+        <section class="admin-card" aria-labelledby="receipt-heading">
+          <p class="eyebrow">Orders made simple</p>
+          <h2 id="receipt-heading">Make a receipt</h2>
+          <p>Pick an order above, or upload screenshots of a preorder email. Text is read in your browser; images are not uploaded to the farm site. The text reader downloads its software and language data from third-party servers.</p>
+          <p class="admin-notice">Screenshot reading can make mistakes. Check all details, especially quantities and totals, against the original email before printing.</p>
+          <label class="admin-field">Preorder email screenshots
+            <input type="file" id="screenshots" accept="image/*" multiple>
+          </label>
+          <button type="button" class="button button--outline" id="read-screenshots">Read screenshots</button>
+          <p class="admin-status" id="ocr-status" role="status" aria-live="polite"></p>
+
+          <div class="admin-receipt-grid">
+            <div class="admin-fields">
+              <label class="admin-field">Customer name<input type="text" id="receipt-name" autocomplete="off"></label>
+              <label class="admin-field">Customer email<input type="email" id="receipt-email" autocomplete="off"></label>
+              <label class="admin-field">Order items<textarea id="receipt-items" rows="6" placeholder="1 x Bread &amp; Butter Loaf: $8.00"></textarea></label>
+              <label class="admin-field">Total<input type="text" id="receipt-total" placeholder="$0.00"></label>
+              <label class="admin-field">Notes<textarea id="receipt-notes" rows="3"></textarea></label>
+              <details class="admin-ocr-text">
+                <summary>View and copy the full recognized text</summary>
+                <label class="admin-field">Recognized text<textarea id="ocr-text" rows="8"></textarea></label>
+              </details>
+            </div>
+            <div>
+              <article class="receipt" id="receipt-preview" aria-label="Receipt preview">
+                <p class="receipt__eyebrow">The Rancho Kids Farm</p>
+                <h3>Preorder receipt</h3>
+                <div class="receipt__line"><span>Customer</span><strong data-receipt-name>—</strong></div>
+                <div class="receipt__line"><span>Email</span><span data-receipt-email>—</span></div>
+                <div class="receipt__items"><strong>Order</strong><p data-receipt-items>No items added yet.</p></div>
+                <div class="receipt__line receipt__total"><strong>Total</strong><strong data-receipt-total>—</strong></div>
+                <div class="receipt__notes" data-receipt-notes-wrap hidden><strong>Notes</strong><p data-receipt-notes></p></div>
+                <p class="receipt__thanks">Thank you for supporting our little farm!</p>
+              </article>
+              <button type="button" class="button button--dark admin-print" id="print-receipt">Print receipt</button>
+            </div>
+          </div>
+        </section>
+      </div>
     </main>
   </body>
 </html>
